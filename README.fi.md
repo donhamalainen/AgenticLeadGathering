@@ -15,6 +15,9 @@ Sen jälkeen agentit:
 Tuloksena on järjestetty liidilista, jonka jokaisella tiedolla on lähde. Järjestelmä ei koskaan ota
 yhteyttä keneenkään.
 
+Repositoriossa ei ole tallennettua yritysdataa: jokainen ajo hakee sen uudelleen virallisista avoimista
+lähteistä. Toimialan, alueen ja pisteytyskriteerien muuttaminen: [Haun muuttaminen](#haun-muuttaminen).
+
 Oulun yliopiston *AI Engineering* -kurssin (IC00BD87-3002) lopputyö, tekijät Antto Liimatainen ja
 Don Hämäläinen. Toteutettu **Microsoft Agent Frameworkilla (Python)** yliopiston **Lehmus AI**
 -palvelimella.

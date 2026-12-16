@@ -14,6 +14,9 @@ The agents then:
 
 The result is a ranked lead list where every value has a source. The system never contacts anyone.
 
+No company data is stored in the repository: every run fetches it again from the official open
+data. How to change the field, area and rating criteria: [Changing the search](#changing-the-search).
+
 Final project of the course *AI Engineering* (IC00BD87-3002), University of Oulu, by
 Antto Liimatainen and Don Hämäläinen. Built with **Microsoft Agent Framework (Python)** on the
 University's **Lehmus AI** server.
