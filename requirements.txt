@@ -1,0 +1,10 @@
+# Microsoft Agent Framework (Python) - only the parts this project uses
+agent-framework-core==1.27.0
+agent-framework-openai==1.18.2
+httpx>=0.27
+pypdf>=4.0
+python-dotenv>=1.0
+# tests
+pytest>=8
+pytest-asyncio>=0.24
+reportlab>=4.0  # builds the test PDF in the mock web server

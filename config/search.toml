@@ -1,0 +1,28 @@
+# Search definition - set by the human. The agents cannot search outside these limits.
+# Hakumäärittely - ihminen asettaa. Agentit eivät voi hakea näiden rajojen ulkopuolelta.
+# Instructions / Ohjeet: README.md "Changing the search", README.fi.md "Haun muuttaminen".
+
+[search]
+# Industries: TOL 2008 codes, 2-5 digits. 87 = residential care, 88 = social work without accommodation.
+# Toimialat: TOL 2008 -koodit, 2-5 numeroa. 87 = sosiaalihuollon laitospalvelut, 88 = sosiaalihuollon avopalvelut.
+industries = ["87", "88"]
+
+# Regions (maakunta) from config/regions.toml, and optional municipalities inside them ([] = all).
+# Maakunnat tiedostosta config/regions.toml ja valinnaiset kunnat niiden sisältä ([] = kaikki).
+regions = ["Pohjois-Pohjanmaa"]
+municipalities = []
+
+# How many companies to research in one run (1-25). Each lead costs several model calls and web requests.
+# Montako yritystä yksi ajo tutkii (1-25). Jokainen liidi vie useita mallikutsuja ja verkkopyyntöjä.
+max_leads = 6
+
+# Optional filters - remove or comment out (#) to turn one off.
+# Valinnaiset suodattimet - poista tai kommentoi (#) pois käytöstä.
+min_taxable_income_eur = 20000          # taxable income in the newest tax data / verotettava tulo
+# founded_before = 2024                 # registered in PRH before this year / perustettu ennen vuotta
+# company_forms = ["Osakeyhtiö"]        # company forms as PRH writes them / yhtiömuodot PRH:n kirjoitusasulla
+only_employers = true                   # only companies in the employer register / vain työnantajarekisterissä olevat
+
+# Free-text wishes for the agents (they cannot widen the limits above).
+# Vapaamuotoiset toiveet agenteille (ne eivät voi laajentaa yllä olevia rajoja).
+notes = "Prefer companies with real business activity. Most of them should have a website, so a decision-maker can be found and checked."

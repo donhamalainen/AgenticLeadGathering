@@ -1,0 +1,54 @@
+# Lead rating criteria - defined by the human, applied by code.
+# score = 1 + 99 * sum(weight * subscore) / sum(weights), where each subscore is 0..1.
+#   bands: [[threshold, subscore], ...]  -> the subscore of the highest threshold the value reaches
+#   map:   { value = subscore }          -> "missing" is used when the value is unknown
+# These are example defaults; edit the weights and bands to match your own view of a good customer.
+
+[criteria.company_size]
+description = "Ability to pay: taxable income (EUR) from the public tax data"
+description_fi = "Maksukyky: verotettava tulo (EUR) julkisista verotiedoista"
+weight = 30
+field = "taxable_income_eur"
+bands = [[0, 0.1], [20000, 0.4], [100000, 0.7], [300000, 1.0]]
+missing = 0.3
+
+[criteria.website_need]
+description = "How much the company needs a new website (what the seller offers)"
+description_fi = "Kuinka paljon yritys tarvitsee uudet verkkosivut (myyjän tarjonta)"
+weight = 25
+field = "website_status"
+# none = no website in PRH; down = it did not load; ok = it loaded; missing = not opened in this run
+map = { none = 1.0, down = 1.0, ok = 0.3 }
+missing = 0.8
+
+[criteria.decision_maker]
+description = "A decision-maker contact was found (makes outreach possible)"
+description_fi = "Päättäjän yhteystieto löytyi (yhteydenotto mahdollinen)"
+weight = 20
+field = "contact_level"
+map = { decision_maker = 1.0, other = 0.5, not_found = 0.0 }
+missing = 0.0
+
+[criteria.maturity]
+description = "Years in business"
+description_fi = "Toimintavuodet"
+weight = 10
+field = "company_age_years"
+bands = [[0, 0.2], [2, 0.6], [5, 1.0]]
+missing = 0.3
+
+[criteria.company_form]
+description = "Limited companies are the main target group"
+description_fi = "Osakeyhtiöt ovat pääkohderyhmä"
+weight = 10
+field = "company_form"
+map = { "Osakeyhtiö" = 1.0, "Kommandiittiyhtiö" = 0.6, "Avoin yhtiö" = 0.6, "Osuuskunta" = 0.4, "Aatteellinen yhdistys" = 0.3 }
+missing = 0.5
+
+[criteria.vat]
+description = "VAT-registered (business activity of meaningful size)"
+description_fi = "ALV-rekisterissä (liiketoimintaa on merkittävästi)"
+weight = 5
+field = "vat_registered"
+map = { "true" = 1.0, "false" = 0.5 }
+missing = 0.5

@@ -1,0 +1,11 @@
+#!/bin/sh
+# Blocks a commit when a secret is staged. Enable once per clone:
+#   git config core.hooksPath .githooks
+staged=$(git diff --cached --name-only)
+for f in $staged; do
+  case "$f" in
+    .env|.env.*) [ "$f" != ".env.example" ] && { echo "pre-commit: refusing to commit $f (secrets)"; exit 1; } ;;
+    outputs/*) [ "$f" != "outputs/.gitkeep" ] && { echo "pre-commit: refusing to commit $f (run results with personal data)"; exit 1; } ;;
+  esac
+done
+python3 scripts/make_submission.py --check || { echo "pre-commit: possible secret found, commit stopped"; exit 1; }

@@ -1,0 +1,23 @@
+# Secrets: never commit. Only the template .env.example is tracked.
+.env
+.env.*
+!.env.example
+
+# Run results contain real people's work contact details (personal data)
+outputs/*
+!outputs/.gitkeep
+
+# Python and tools
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.idea/
+.vscode/
+.DS_Store
+
+# Course submission files are built separately (scripts/make_submission.py)
+*.zip
+*.docx
+*.pptx

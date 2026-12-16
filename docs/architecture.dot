@@ -1,0 +1,30 @@
+digraph G {
+  rankdir=TB; ordering=out; bgcolor="white"; pad=0.3; nodesep=0.3; ranksep=0.5;
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#555555", penwidth=1.2];
+  edge [fontname="Helvetica", fontsize=9, color="#666666"];
+
+  human [label="Human (salesperson)\nsearch.toml: field + area\ncriteria.toml: rating criteria", fillcolor="#f2f2f2"];
+  sup [label="LeadSupervisor\nplans, delegates, checks progress,\nexports the ranked list", fillcolor="#eadcf7", penwidth=2];
+
+  finder  [label="CompanyFinder\nsearch_companies · check_prh\nshortlist_companies", fillcolor="#dce8f7"];
+  contact [label="ContactResearcher\nfetch_page (HTML, PDF, Word)\nrecord_contact · record_no_contact", fillcolor="#dcf2e0"];
+  finance [label="FinanceAnalyst\nget_registry_financials\nrecord_financials", fillcolor="#d9f2f2"];
+  scorer  [label="LeadScorer\nget_criteria · score_lead\nrecord_rationale", fillcolor="#fbf0d0"];
+
+  reg  [label="Tax Administration open data\n(taxable income, home municipality)", shape=cylinder, fillcolor="#ffffff"];
+  web  [label="Company websites\n(public internet)", shape=cylinder, fillcolor="#ffffff"];
+  prh  [label="PRH open data API\n(companies, live in every run)", shape=cylinder, fillcolor="#ffffff"];
+  store [label="LeadStore (shared state)\nverified contacts, financials,\nscores + evidence pages", shape=note, fillcolor="#ffffff"];
+  out  [label="outputs/\nleads.csv · leads.md\nevidence.json · trace.jsonl", shape=folder, fillcolor="#ffffff"];
+
+  human -> sup [label="run"];
+  sup -> finder  [dir=both, label="1. shortlist"];
+  sup -> contact [dir=both, label="2. contacts\n(parallel)"];
+  sup -> finance [dir=both, label="2. financials\n(parallel)"];
+  sup -> scorer  [dir=both, label="3. score"];
+  {rank=same; finder -> contact -> finance -> scorer [style=invis];}
+  finder -> reg [style=dashed]; finder -> prh [style=dashed]; contact -> prh [style=dashed]; finance -> reg [style=dashed]; finance -> prh [style=dashed]; contact -> web [style=dashed, label="guarded"];
+  finder -> store [style=dashed]; contact -> store [style=dashed]; finance -> store [style=dashed]; scorer -> store [style=dashed];
+  sup -> out [label="4. export"];
+  out -> human [label="review, decide,\ncontact (human only)", style=bold];
+}

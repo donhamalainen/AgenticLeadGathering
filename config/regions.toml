@@ -1,0 +1,20 @@
+# Municipalities of each region (maakunta). The search keeps to the municipalities of the regions
+# in config/search.toml. A company's municipality is its home municipality in the tax data
+# (Verohallinto); if the company is not in the tax data, the post office of its PRH address.
+#
+# To search in another region, add it here with its municipalities, for example:
+#   "Lappi" = ["Rovaniemi", "Kemi", "Tornio", ...]
+# Official list of municipalities per region: Statistics Finland, "Municipalities and regional
+# divisions based on municipalities" (stat.fi/en/luokitukset/tupa).
+#
+# Maakuntien kunnat. Haku pysyy config/search.toml-tiedoston maakuntien kunnissa. Toisen maakunnan
+# saa käyttöön lisäämällä sen tähän kuntineen (virallinen lista: Tilastokeskus, stat.fi/fi/luokitukset/tupa).
+
+[regions]
+"Pohjois-Pohjanmaa" = [
+    "Alavieska", "Haapajärvi", "Haapavesi", "Hailuoto", "Ii", "Kalajoki", "Kempele", "Kuusamo",
+    "Kärsämäki", "Liminka", "Lumijoki", "Merijärvi", "Muhos", "Nivala", "Oulainen", "Oulu",
+    "Pudasjärvi", "Pyhäjoki", "Pyhäjärvi", "Pyhäntä", "Raahe", "Reisjärvi", "Sievi", "Siikajoki",
+    "Siikalatva", "Taivalkoski", "Tyrnävä", "Utajärvi", "Vaala", "Ylivieska",
+]
+"Kainuu" = ["Hyrynsalmi", "Kajaani", "Kuhmo", "Paltamo", "Puolanka", "Ristijärvi", "Sotkamo", "Suomussalmi"]
