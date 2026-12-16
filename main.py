@@ -67,10 +67,22 @@ async def main() -> int:
         industries=args.industries, regions=args.regions,
         municipalities=args.municipalities, max_leads=args.max_leads,
     )
+    from leadgather.doctor import preflight
+
     criteria = load_criteria(settings.criteria_file)
-    if not args.no_input and sys.stdin.isatty():
-        if not (args.model or args.supervisor_model or args.worker_model):
-            settings = interactive.choose_models(settings)
+    ask = not args.no_input and sys.stdin.isatty()
+    ask_model = ask and not (args.model or args.supervisor_model or args.worker_model)
+    if ask:
+        if ask_model:
+            working, problem = interactive.available_models(settings)
+            if problem or not working:
+                what = {"key": "Lehmus rejected the API key / Lehmus hylkäsi API-avaimen",
+                        "network": "Lehmus is not reachable: is the VPN on? / Lehmukseen ei saada yhteyttä: "
+                                   "onko VPN päällä?"}.get(problem, "No model answers right now / "
+                                                                   "Mikään malli ei vastaa juuri nyt")
+                print(f"\n{what}\nCheck the setup / Tarkista asennus: python main.py --check")
+                return 1
+            settings = interactive.choose_models(settings, working)
         criteria = interactive.choose_weights(criteria)
         print(interactive.summary(settings, spec, criteria))
         if not interactive.confirm():
@@ -78,9 +90,7 @@ async def main() -> int:
             return 0
     else:
         print(interactive.summary(settings, spec, criteria))
-    from leadgather.doctor import preflight
-
-    if not preflight(settings):
+    if not ask_model and not preflight(settings):  # models chosen in the terminal were checked already
         print("\nThe run was not started. Choose another model, or check the VPN: python main.py --check\n"
               "Ajoa ei aloitettu. Valitse toinen malli tai tarkista VPN: python main.py --check")
         return 1

@@ -88,27 +88,31 @@ python main.py
    (see [Changing the search](#changing-the-search)).
 2. Run `main.py`. Command-line options override the search file:
 
-When started in a terminal, the program first asks two things (Enter keeps the default in brackets):
+When started in a terminal, the program asks two short questions. Pressing Enter three times
+starts a run with the defaults.
 
-1. **The model**: a number from the list, for example `2` = gemma4-31b, `6` = qwen3.8-flash, or the
-   last option, gemma4-31b as the supervisor with qwen3.8-flash as the specialists.
-2. **The weight of each rating criterion on a scale of 0–10** (0 = not used). The defaults come
-   from `config/criteria.toml`. The weights apply to this run only; the file is not changed.
-
-It then shows the search, the models and the weights as percentages, and asks whether to start.
+1. **The model.** The program first asks Lehmus which models answer right now and lists only those,
+   so a model that is down cannot be chosen. Option 1 is the recommended combination (gemma4-31b as
+   the supervisor, qwen3.8-flash as the specialists); Enter keeps the model in `.env`.
+2. **The criteria weights, 0–10.** The defaults from `config/criteria.toml` are shown; Enter uses
+   them. Answer `n` to give each criterion its own weight (0 = not used). The weights apply to this
+   run only; the file is not changed.
 
 ```
-Model / Malli
-  2. gemma4-31b         fast and steady / nopea ja tasainen
-  6. qwen3.8-flash      found the most decision-makers, slower / löysi eniten päättäjiä, hitaampi
-  ...
-Choose a number or a name / Valitse numero tai nimi [2]: 6
+Checking which models answer on Lehmus ... / Tarkistetaan, mitkä mallit vastaavat ...
 
-Rating criteria: importance 0-10 (0 = not used) / Pisteytyskriteerit: tärkeys 0-10 (0 = ei käytössä)
-  company_size: Ability to pay: taxable income (EUR) from the public tax data
-    0-10 [10]: 7
+Model / Malli
+  1. gemma4-31b + qwen3.8-flash   recommended: steady supervisor, thorough research / ...
+  2. gemma4-31b                   fast and steady / nopea ja tasainen
+  3. qwen3.8-flash                found the most decision-makers, slower / ...
+Choose a number / Valitse numero [2]:
+
+Rating criteria, importance 0-10 / Pisteytyskriteerit, tärkeys 0-10:
+  10  company_size    Maksukyky: verotettava tulo (EUR) julkisista verotiedoista
+   8  website_need    Kuinka paljon yritys tarvitsee uudet verkkosivut (myyjän tarjonta)
   ...
-Start the run? / Aloitetaanko ajo? (y/n, k/e) [y]: y
+Use these? / Käytetäänkö näitä? (y/n, k/e) [y]:
+Start the run? / Aloitetaanko ajo? (y/n, k/e) [y]:
 ```
 
 Options on the command line:

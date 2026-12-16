@@ -44,6 +44,26 @@ def _post(url: str, key: str, body: dict, timeout: float = 60) -> tuple[int, str
         return exc.code, exc.read().decode(errors="replace")
 
 
+def _ping_request(settings, model: str) -> tuple[str, dict]:
+    if settings.api_mode == "chat":
+        return settings.base_url + "/chat/completions", {
+            "model": model, "messages": [{"role": "user", "content": "Reply with the word OK."}], "max_tokens": 20}
+    return settings.base_url + "/responses", {"model": model, "input": "Reply with the word OK.", "store": False,
+                                              "max_output_tokens": 200}
+
+
+def model_status(settings, model: str, timeout: float = 45) -> str:
+    """'ok', 'down' (the model does not answer), 'network' (Lehmus not reachable) or 'key' (key rejected)."""
+    url, body = _ping_request(settings, model)
+    try:
+        status, _ = _post(url, settings.api_key, body, timeout)
+    except (urllib.error.URLError, TimeoutError, OSError):
+        return "network"
+    if status in (401, 403):
+        return "key"
+    return "ok" if status == 200 else "down"
+
+
 def _check_model(rep: Report, settings, model: str, role: str, timeout: float = 60) -> None:
     if settings.api_mode == "chat":
         url = settings.base_url + "/chat/completions"
@@ -73,18 +93,19 @@ def _check_model(rep: Report, settings, model: str, role: str, timeout: float = 
     hint = text.replace("\n", " ")[:160]
     names = ", ".join(LEHMUS_MODELS)
     rep.line(FAIL, f"Model {name} did not answer (HTTP {status}: {hint})",
-             f"Choose another model in .env (LEHMUS_MODEL). Names: {names}. A model can also be "
-             "temporarily down on Lehmus.",
-             f"Valitse .env-tiedostoon toinen malli (LEHMUS_MODEL). Nimet: {names}. Malli voi olla myös "
-             "tilapäisesti pois käytöstä Lehmuksessa.")
+             f"Choose another model (from the list, or LEHMUS_MODEL in .env). Names: {names}. "
+             "A model can be down on Lehmus for a while.",
+             f"Valitse toinen malli (listalta tai .env-tiedoston LEHMUS_MODEL). Nimet: {names}. "
+             "Malli voi olla hetken pois käytöstä Lehmuksessa.")
 
 
 class _Stop(Exception):
     """The remaining API checks would fail the same way."""
 
 
-def preflight(settings) -> bool:
-    """Quick check before a run: does every chosen model answer? Saves waiting for the data fetch first."""
+def preflight(settings, failed: set[str] | None = None) -> bool:
+    """Quick check before a run: does every chosen model answer? Saves waiting for the data fetch first.
+    Names of models that did not answer are added to `failed`."""
     rep = Report()
     print("\nChecking the models / Tarkistetaan mallit")
     models = [(settings.supervisor_model, "supervisor")]
@@ -92,7 +113,10 @@ def preflight(settings) -> bool:
         models.append((settings.worker_model, "specialists"))
     try:
         for model, role in models:
+            before = rep.failed
             _check_model(rep, settings, model, role, timeout=30)
+            if rep.failed > before and failed is not None:
+                failed.add(model_name(model))
     except _Stop:
         pass
     return rep.failed == 0

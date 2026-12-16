@@ -24,6 +24,9 @@ DUMP_FILE = os.getenv("MOCK_DUMP_FILE")
 BID = re.compile(r"\b\d{7}-\d\b")
 
 
+DOWN_MODELS = {"azsydsttjnlbfjbgqnwd"}  # gpt-oss-120b was not available on Lehmus in December 2026
+
+
 def _id(prefix: str) -> str:
     return f"{prefix}_{uuid.uuid4().hex[:16]}"
 
@@ -225,6 +228,10 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get("authorization", "") != "Bearer test":
             self.send_response(401)
             self.end_headers()
+            return
+        if body.get("model") in DOWN_MODELS:  # like Lehmus when a model is not loaded
+            self._json(404, {"error": {"message": f"model \"{body['model']}\" not found or not ready",
+                                       "type": "invalid_request_error"}})
             return
         if body.get("previous_response_id") or body.get("conversation"):
             # Like many self-hosted gateways, this mock keeps no server-side state.

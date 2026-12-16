@@ -282,13 +282,25 @@ def test_terminal_questions(monkeypatch):
 
     crit = load_criteria(PROJECT_ROOT / "config" / "criteria.toml")
     assert interactive.default_scale(crit)["company_size"] == 10
-    answers = iter(["8",                                   # model 8 = the gemma + qwen combination
+    working = ["gemma4-31b", "qwen3.8-flash"]  # e.g. gpt-oss-120b does not answer, so it is not offered
+    answers = iter(["1",                                     # option 1 = the gemma + qwen combination
+                    "e",                                     # do not use the default weights
                     "11", "5", "", "0", "0", "0", "0", "0"])  # 11 is refused, then 5; Enter keeps 8
     monkeypatch.setattr("builtins.input", lambda prompt="": next(answers))
-    s = interactive.choose_models(Settings.from_env())
+    s = interactive.choose_models(Settings.from_env(), working)
     assert (model_name(s.supervisor_model), model_name(s.worker_model)) == ("gemma4-31b", "qwen3.8-flash")
     chosen = interactive.choose_weights(crit)
     assert chosen["company_size"]["weight"] == 5 and chosen["website_need"]["weight"] == 8
     assert chosen["vat"]["weight"] == 0 and crit["company_size"]["weight"] == 30  # the file is not changed
     best = {"taxable_income_eur": 10**6, "website_status": "none"}
     assert score(best, chosen)[0] == 100  # only the two weighted criteria count
+    monkeypatch.setattr("builtins.input", lambda prompt="": "")  # Enter everywhere = defaults
+    assert interactive.choose_weights(crit)["company_size"]["weight"] == 10
+
+
+def test_available_models_skips_the_ones_that_do_not_answer(servers):
+    from leadgather import interactive
+    from leadgather.config import Settings
+
+    working, problem = interactive.available_models(Settings.from_env())
+    assert problem is None and "gemma4-31b" in working and "gpt-oss-120b" not in working

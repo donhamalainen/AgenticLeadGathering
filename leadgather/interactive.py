@@ -27,38 +27,44 @@ def _ask(prompt: str, default: str) -> str:
     return answer or default
 
 
-def choose_models(settings: Settings) -> Settings:
+def available_models(settings: Settings) -> tuple[list[str], str | None]:
+    """Ask Lehmus which models answer right now (all at once, a few seconds).
+    Returns the working model names and an error ('network' or 'key') if Lehmus itself failed."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from .doctor import model_status
+
+    print("\nChecking which models answer on Lehmus ... / Tarkistetaan, mitkä mallit vastaavat ...", flush=True)
     names = list(LEHMUS_MODELS)
+    with ThreadPoolExecutor(max_workers=len(names)) as pool:
+        status = dict(zip(names, pool.map(lambda n: model_status(settings, LEHMUS_MODELS[n]), names)))
+    for problem in ("key", "network"):
+        if all(v == problem for v in status.values()):
+            return [], problem
+    return [n for n in names if status[n] == "ok"], None
+
+
+def choose_models(settings: Settings, working: list[str]) -> Settings:
+    """Lists only the models that answer; the recommended one is the default (Enter)."""
+    options: list[tuple[str, str, str]] = []  # (label, supervisor, specialists)
+    if all(m in working for m in COMBO):
+        options.append((f"{COMBO[0]} + {COMBO[1]}", *COMBO))
+    options += [(n, n, n) for n in working]
     print("\nModel / Malli")
-    for i, name in enumerate(names, 1):
-        note = MODEL_NOTES.get(name, "")
-        print(f"  {i}. {name:18} {note}")
-    combo_no = len(names) + 1
-    print(f"  {combo_no}. {COMBO[0]} + {COMBO[1]}  supervisor {COMBO[0]}, specialists {COMBO[1]} "
-          f"/ supervisor {COMBO[0]}, asiantuntijat {COMBO[1]}")
-    sup, wrk = model_name(settings.supervisor_model), model_name(settings.worker_model)
-    if (sup, wrk) == COMBO:
-        default = str(combo_no)
-    elif sup == wrk and sup in names:
-        default = str(names.index(sup) + 1)
-    else:
-        default = sup if sup == wrk else f"{sup}+{wrk}"
+    for i, (label, _, _) in enumerate(options, 1):
+        if label == f"{COMBO[0]} + {COMBO[1]}":
+            note = "recommended: steady supervisor, thorough research / suositus: vakaa ohjaaja, perusteellinen haku"
+        else:
+            note = MODEL_NOTES.get(label, "")
+        print(f"  {i}. {label:28} {note}")
+    current = (model_name(settings.supervisor_model), model_name(settings.worker_model))
+    default = next((i for i, (_, a, b) in enumerate(options, 1) if (a, b) == current), 1)
     while True:
-        answer = _ask("Choose a number or a name / Valitse numero tai nimi", default)
-        if answer.isdigit() and 1 <= int(answer) <= combo_no:
-            if int(answer) == combo_no:
-                return with_models(settings, COMBO[0], worker=COMBO[1])
-            return with_models(settings, names[int(answer) - 1])
-        if "+" in answer:
-            a, b = (x.strip() for x in answer.split("+", 1))
-            return with_models(settings, a, worker=b)
-        if answer in LEHMUS_MODELS:
-            return with_models(settings, answer)
-        if not answer.isdigit() and _ask(f"  '{answer}' is not in the list. Use it as a Lehmus model id? / "
-                                         "Ei listalla. Käytetäänkö Lehmuksen mallitunnuksena? (y/n)", "n"
-                                         ).casefold() in {"y", "yes", "k", "kyllä"}:
-            return with_models(settings, answer)
-        print(f"  Give a number 1-{combo_no} / Anna numero 1-{combo_no}")
+        answer = _ask("Choose a number / Valitse numero", str(default))
+        if answer.isdigit() and 1 <= int(answer) <= len(options):
+            _, sup, wrk = options[int(answer) - 1]
+            return with_models(settings, sup, worker=wrk)
+        print(f"  Give a number 1-{len(options)} / Anna numero 1-{len(options)}")
 
 
 def default_scale(criteria: dict) -> dict[str, int]:
@@ -69,7 +75,16 @@ def default_scale(criteria: dict) -> dict[str, int]:
 
 def choose_weights(criteria: dict) -> dict:
     defaults = default_scale(criteria)
-    print("\nRating criteria: importance 0-10 (0 = not used) / Pisteytyskriteerit: tärkeys 0-10 (0 = ei käytössä)")
+    print("\nRating criteria, importance 0-10 / Pisteytyskriteerit, tärkeys 0-10:")
+    for name, c in criteria.items():
+        print(f"  {defaults[name]:>2}  {name:15} {c.get('description_fi') or c.get('description', '')}")
+    if _ask("Use these? / Käytetäänkö näitä? (y/n, k/e)", "y").casefold() in {"y", "yes", "k", "kyllä", "kylla"}:
+        chosen = copy.deepcopy(criteria)
+        for name, c in chosen.items():
+            c["weight"] = defaults[name]
+        return chosen
+    print("Give each criterion 0-10 (0 = not used, Enter = keep) / Anna jokaiselle 0-10 (0 = ei käytössä, "
+          "Enter = pidä)")
     while True:
         chosen = copy.deepcopy(criteria)
         for name, c in chosen.items():

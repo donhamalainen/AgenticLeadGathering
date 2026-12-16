@@ -90,28 +90,32 @@ python main.py
    `config/criteria.toml` (ks. [Haun muuttaminen](#haun-muuttaminen)).
 2. Aja `main.py`. Komentorivin valinnat ohittavat hakutiedoston:
 
-Kun ohjelma käynnistetään terminaalissa, se kysyy ensin kaksi asiaa (Enter pitää hakasulkeissa näkyvän oletuksen):
+Kun ohjelma käynnistetään terminaalissa, se kysyy kaksi lyhyttä kysymystä. Painamalla Enteriä
+kolme kertaa ajo alkaa oletusasetuksilla.
 
-1. **Malli**: numero listalta, esimerkiksi `2` = gemma4-31b, `6` = qwen3.8-flash, tai viimeinen
-   vaihtoehto, jossa gemma4-31b on supervisor ja qwen3.8-flash asiantuntija-agentit.
-2. **Jokaisen pisteytyskriteerin paino asteikolla 0–10** (0 = ei käytössä). Oletukset tulevat
-   tiedostosta `config/criteria.toml`. Painot koskevat vain tätä ajoa; tiedostoa ei muuteta.
-
-Sen jälkeen ohjelma näyttää haun, mallit ja painot prosentteina ja kysyy, aloitetaanko ajo.
+1. **Malli.** Ohjelma kysyy ensin Lehmukselta, mitkä mallit vastaavat juuri nyt, ja näyttää vain
+   ne, joten pois käytöstä olevaa mallia ei voi valita. Vaihtoehto 1 on suositeltu yhdistelmä
+   (gemma4-31b supervisorina, qwen3.8-flash asiantuntija-agentteina); Enter pitää `.env`-tiedoston
+   mallin.
+2. **Kriteerien painot 0–10.** Ohjelma näyttää oletukset tiedostosta `config/criteria.toml`; Enter
+   käyttää niitä. Vastaa `e`, jos haluat antaa jokaiselle kriteerille oman painon (0 = ei käytössä).
+   Painot koskevat vain tätä ajoa; tiedostoa ei muuteta.
 
 ```
-Model / Malli
-  2. gemma4-31b         fast and steady / nopea ja tasainen
-  6. qwen3.8-flash      found the most decision-makers, slower / löysi eniten päättäjiä, hitaampi
-  ...
-Choose a number or a name / Valitse numero tai nimi [2]: 6
+Checking which models answer on Lehmus ... / Tarkistetaan, mitkä mallit vastaavat ...
 
-Rating criteria: importance 0-10 (0 = not used) / Pisteytyskriteerit: tärkeys 0-10 (0 = ei käytössä)
-  company_size: Ability to pay: taxable income (EUR) from the public tax data
-                Maksukyky: verotettava tulo (EUR) julkisista verotiedoista
-    0-10 [10]: 7
+Model / Malli
+  1. gemma4-31b + qwen3.8-flash   recommended: ... / suositus: vakaa ohjaaja, perusteellinen haku
+  2. gemma4-31b                   fast and steady / nopea ja tasainen
+  3. qwen3.8-flash                ... / löysi eniten päättäjiä, hitaampi
+Choose a number / Valitse numero [2]:
+
+Rating criteria, importance 0-10 / Pisteytyskriteerit, tärkeys 0-10:
+  10  company_size    Maksukyky: verotettava tulo (EUR) julkisista verotiedoista
+   8  website_need    Kuinka paljon yritys tarvitsee uudet verkkosivut (myyjän tarjonta)
   ...
-Start the run? / Aloitetaanko ajo? (y/n, k/e) [y]: k
+Use these? / Käytetäänkö näitä? (y/n, k/e) [y]:
+Start the run? / Aloitetaanko ajo? (y/n, k/e) [y]:
 ```
 
 Komentorivin valinnat:
